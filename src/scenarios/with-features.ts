@@ -12,8 +12,9 @@ import type { Scenario, ScenarioCtx } from '../lib/scenario.js';
  *     regressions before the GHCR publish.
  *   Level 2 — apply-time wiring: the config Monoceros writes on apply is
  *     present (claude settings.json defaultMode; opencode.json
- *     instructions + external_directory). Guards the connectionEnv-class
- *     of regression on the feature side.
+ *     instructions + external_directory; copilot settings, trusted
+ *     workspace, the briefing directory and the --add-dir wrapper).
+ *     Guards the connectionEnv-class of regression on the feature side.
  *   Level 3 — graphify's upstream canary: the skill registered for both
  *     agents present, and a graph actually builds. graphify is pre-1.0 and
  *     ships every few days while features install `latest` by design, so
@@ -28,16 +29,16 @@ import type { Scenario, ScenarioCtx } from '../lib/scenario.js';
 export const withFeatures: Scenario = {
   id: 'with-features',
   description:
-    'init → apply (claude, opencode, github, gitlab, atlassian, graphify) → assert each CLI --version + claude/opencode wiring + a graphify graph → remove',
+    'init → apply (claude, opencode, copilot, github, gitlab, atlassian, graphify) → assert each CLI --version + claude/opencode/copilot wiring + a graphify graph → remove',
   estimatedSeconds: 300,
   async run(ctx) {
     await ctx.step(
-      `init ${ctx.name} --with-features=claude,opencode,github,gitlab,atlassian,graphify`,
+      `init ${ctx.name} --with-features=claude,opencode,copilot,github,gitlab,atlassian,graphify`,
       () =>
         ctx.cli([
           'init',
           ctx.name,
-          '--with-features=claude,opencode,github,gitlab,atlassian,graphify',
+          '--with-features=claude,opencode,copilot,github,gitlab,atlassian,graphify',
         ]),
     );
 
@@ -49,6 +50,7 @@ export const withFeatures: Scenario = {
     const tools: Array<[string, string]> = [
       ['claude', 'claude --version'],
       ['opencode', 'opencode --version'],
+      ['copilot', 'copilot --version'],
       ['gh (github)', 'gh --version'],
       ['glab (gitlab)', 'glab --version'],
       ['acli (atlassian rovodev)', 'acli --version'],
@@ -79,6 +81,67 @@ export const withFeatures: Scenario = {
         ['instructions', 'external_directory'],
         'opencode.json',
       ),
+    );
+
+    await ctx.step(
+      'copilot settings.json has the permission mode and token storage',
+      () =>
+        assertFileContains(
+          ctx,
+          '~/.copilot/settings.json',
+          [
+            '"defaultPermissionMode": "assisted"',
+            '"storeTokenPlaintext": true',
+          ],
+          'copilot settings.json',
+        ),
+    );
+    await ctx.step('copilot trusts the workspace', () =>
+      assertFileContains(
+        ctx,
+        '~/.copilot/config.json',
+        [`/workspaces/${ctx.name}`],
+        'copilot config.json',
+      ),
+    );
+    // Copilot reads AGENTS.md only from the git root down to the working
+    // directory. Started in a project that is its own repository, it finds
+    // the workspace briefing only through COPILOT_CUSTOM_INSTRUCTIONS_DIRS,
+    // which the feature sets. Without the var the list is empty.
+    await ctx.step(
+      'copilot finds the workspace AGENTS.md from a project repo',
+      () =>
+        assertOk(
+          ctx,
+          'copilot briefing',
+          [
+            'set -e',
+            `mkdir -p /workspaces/${ctx.name}/projects/e2e-copilot-probe`,
+            `cd /workspaces/${ctx.name}/projects/e2e-copilot-probe`,
+            'git init -q .',
+            'copilot instruction list --json | grep -q AGENTS',
+          ].join('\n'),
+        ),
+    );
+    // Copilot reads and writes without asking only below its start directory.
+    // The `copilot` wrapper passes the workspace root as --add-dir, so a
+    // session in projects/<app> reaches the briefing without a prompt.
+    await ctx.step('copilot wrapper grants the workspace root', () =>
+      assertOk(
+        ctx,
+        'copilot wrapper',
+        [
+          'set -e',
+          `test "$MONOCEROS_WORKSPACE_FOLDER" = /workspaces/${ctx.name}`,
+          'grep -q -- --add-dir "$(command -v copilot)"',
+        ].join('\n'),
+      ),
+    );
+    // twg installs its skills to ~/.agents/skills, which Copilot reads as
+    // personal skills. Upstream canary: the feature does nothing for Copilot
+    // here, so a change on either side shows up as a missing skill.
+    await ctx.step('copilot sees the twg skills', () =>
+      assertOk(ctx, 'copilot twg skills', 'copilot skill list | grep -q twg'),
     );
 
     // Level 3 — graphify. The post-create hook detects the agents in the
