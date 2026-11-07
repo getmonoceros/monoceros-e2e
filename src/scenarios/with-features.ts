@@ -15,13 +15,13 @@ import type { Scenario, ScenarioCtx } from '../lib/scenario.js';
  *     instructions + external_directory; copilot settings, trusted
  *     workspace, the briefing directory and the --add-dir wrapper).
  *     Guards the connectionEnv-class of regression on the feature side.
- *   Level 3 — graphify's upstream canary: the skill registered for both
- *     agents present, and a graph actually builds. graphify is pre-1.0 and
+ *   Level 3 — graphify's upstream canary: the skill registered for every
+ *     agent present, and a graph actually builds. graphify is pre-1.0 and
  *     ships every few days while features install `latest` by design, so
  *     the two things that can move under us get exercised rather than
  *     pinned: the `install` flags and the `graphify-out/` layout. Since
- *     claude and opencode are both in this container, it also proves the
- *     registration is derived from the agents present (ADR 0049).
+ *     claude, opencode and copilot are all in this container, it also proves
+ *     the registration is derived from the agents present (ADR 0049).
  *
  * Auth/login is out of scope (needs real tokens); the atlassian feature's
  * login hooks no-op without credentials, so acli/twg still install.
@@ -145,8 +145,8 @@ export const withFeatures: Scenario = {
     );
 
     // Level 3 — graphify. The post-create hook detects the agents in the
-    // container, so both skills have to be there: one call per platform, and
-    // nothing configured in the yml.
+    // container, so all three skills have to be there: one call per platform,
+    // and nothing configured in the yml.
     await ctx.step('graphify skill registered for claude', () =>
       assertOk(
         ctx,
@@ -159,6 +159,15 @@ export const withFeatures: Scenario = {
         ctx,
         'graphify opencode skill',
         'test -f ~/.config/opencode/skills/graphify/SKILL.md',
+      ),
+    );
+    // Asked through Copilot rather than a file test: this proves Copilot
+    // picks the skill up from ~/.copilot/skills, not only that it was written.
+    await ctx.step('graphify skill registered for copilot', () =>
+      assertOk(
+        ctx,
+        'graphify copilot skill',
+        'copilot skill list | grep -q graphify',
       ),
     );
 
