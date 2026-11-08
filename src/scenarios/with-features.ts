@@ -161,6 +161,16 @@ export const withFeatures: Scenario = {
         'test -f ~/.config/opencode/skills/graphify/SKILL.md',
       ),
     );
+    // Copilot gets the same graphify-first reminder hooks as Claude Code,
+    // written into its user settings at apply.
+    await ctx.step('copilot settings.json has the graphify hooks', () =>
+      assertFileContains(
+        ctx,
+        '~/.copilot/settings.json',
+        ['graphify hook-guard search', 'graphify hook-guard read'],
+        'copilot graphify hooks',
+      ),
+    );
     // Asked through Copilot rather than a file test: this proves Copilot
     // picks the skill up from ~/.copilot/skills, not only that it was written.
     await ctx.step('graphify skill registered for copilot', () =>
