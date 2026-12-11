@@ -30,7 +30,7 @@ export const withTunnel: Scenario = {
     );
 
     await ctx.step(`apply ${ctx.name}`, () =>
-      ctx.cli(['apply', ctx.name, '--yes']),
+      ctx.cli(['apply', ctx.name]),
     );
 
     // Wait for postgres to be ready before the tunnel runs — same

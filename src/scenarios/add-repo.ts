@@ -29,12 +29,12 @@ export const addRepo: Scenario = {
     );
 
     await ctx.step(`apply ${ctx.name}`, () =>
-      ctx.cli(['apply', ctx.name, '--yes']),
+      ctx.cli(['apply', ctx.name]),
     );
 
     await ctx.step(
       `add-repo ${ctx.name} <fixture> (on-the-fly clone into running container)`,
-      () => ctx.cli(['add-repo', ctx.name, FIXTURE_REPO, '--yes']),
+      () => ctx.cli(['add-repo', ctx.name, FIXTURE_REPO]),
     );
 
     await ctx.step(`fixture files are present in the running container`, () =>

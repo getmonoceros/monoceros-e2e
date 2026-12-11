@@ -30,11 +30,11 @@ export const withMutations: Scenario = {
     );
 
     await ctx.step(`apply ${ctx.name} (initial)`, () =>
-      ctx.cli(['apply', ctx.name, '--yes']),
+      ctx.cli(['apply', ctx.name]),
     );
 
     await ctx.step(`add-apt-packages ${ctx.name} jq`, () =>
-      ctx.cli(['add-apt-packages', ctx.name, 'jq', '--yes']),
+      ctx.cli(['add-apt-packages', ctx.name, 'jq']),
     );
 
     await ctx.step(`add-feature ${ctx.name} github`, () =>
@@ -43,7 +43,7 @@ export const withMutations: Scenario = {
 
     await ctx.step(
       `re-apply ${ctx.name} (rebuild needed for the feature install)`,
-      () => ctx.cli(['apply', ctx.name, '--yes']),
+      () => ctx.cli(['apply', ctx.name]),
     );
 
     await ctx.step(`jq --version reports a semver`, () =>

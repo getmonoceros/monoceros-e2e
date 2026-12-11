@@ -150,7 +150,7 @@ export const portConflict: Scenario = {
 
 /** Run apply, assert it aborts non-zero, return combined output. */
 async function applyOutput(ctx: ScenarioCtx): Promise<string> {
-  const r = await ctx.cliCapture(['apply', ctx.name, '--yes']);
+  const r = await ctx.cliCapture(['apply', ctx.name]);
   const out = r.stdout + r.stderr;
   ctx.expect(
     'apply exits non-zero on the port conflict',

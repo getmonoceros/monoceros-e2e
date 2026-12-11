@@ -56,7 +56,7 @@ export const withBriefing: Scenario = {
     );
 
     await ctx.step(`apply ${ctx.name}`, async () => {
-      await ctx.cli(['apply', ctx.name, '--yes']);
+      await ctx.cli(['apply', ctx.name]);
     });
 
     await ctx.step(`briefing files exist at /workspaces/${ctx.name}/`, () =>

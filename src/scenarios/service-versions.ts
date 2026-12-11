@@ -57,7 +57,7 @@ export const serviceVersions: Scenario = {
       });
 
       await ctx.step(`apply ${ctx.name}`, async () => {
-        const code = await ctx.cli(['apply', ctx.name, '--yes']);
+        const code = await ctx.cli(['apply', ctx.name]);
         ctx.expect('apply exits 0', code === 0, `exit ${code}`);
         ctx.expect(
           "AGENTS.md carries version 1's briefing",
@@ -109,7 +109,7 @@ export const serviceVersions: Scenario = {
       });
 
       await ctx.step(`apply ${ctx.name} without the files`, async () => {
-        const r = await ctx.cliCapture(['apply', ctx.name, '--yes']);
+        const r = await ctx.cliCapture(['apply', ctx.name]);
         ctx.expect(
           'apply still exits 0',
           r.exitCode === 0,

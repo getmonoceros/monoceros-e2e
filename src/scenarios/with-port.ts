@@ -52,8 +52,8 @@ export const withPort: Scenario = {
       ]);
     });
 
-    await ctx.step(`apply ${a}`, () => ctx.cli(['apply', a, '--yes']));
-    await ctx.step(`apply ${b}`, () => ctx.cli(['apply', b, '--yes']));
+    await ctx.step(`apply ${a}`, () => ctx.cli(['apply', a]));
+    await ctx.step(`apply ${b}`, () => ctx.cli(['apply', b]));
 
     await ctx.step(
       `start serve-ports (3000+5173) in both containers`,
@@ -72,7 +72,7 @@ export const withPort: Scenario = {
     );
 
     await ctx.step(`add-port ${a} 5173 (mid-flight, hot-reload)`, () =>
-      ctx.cli(['add-port', a, '5173', '--yes']),
+      ctx.cli(['add-port', a, '5173']),
     );
 
     await ctx.step(
@@ -86,7 +86,7 @@ export const withPort: Scenario = {
     );
 
     await ctx.step(`re-apply ${a} (force-recreates the container)`, () =>
-      ctx.cli(['apply', a, '--yes']),
+      ctx.cli(['apply', a]),
     );
 
     await ctx.step(

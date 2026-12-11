@@ -59,7 +59,7 @@ export const withCheck: Scenario = {
         ]),
       );
 
-      await ctx.step(`apply ${name}`, () => ctx.cli(['apply', name, '--yes']));
+      await ctx.step(`apply ${name}`, () => ctx.cli(['apply', name]));
 
       await ctx.step(`check ${name} reports a clean workbench`, () =>
         assertClean(ctx),

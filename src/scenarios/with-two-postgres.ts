@@ -35,12 +35,10 @@ export const withTwoPostgres: Scenario = {
     );
 
     await ctx.step(`add-service ${ctx.name} postgres --as=analytics`, () =>
-      ctx.cli(['add-service', ctx.name, 'postgres', '--as=analytics', '--yes']),
+      ctx.cli(['add-service', ctx.name, 'postgres', '--as=analytics']),
     );
 
-    await ctx.step(`apply ${ctx.name}`, () =>
-      ctx.cli(['apply', ctx.name, '--yes']),
-    );
+    await ctx.step(`apply ${ctx.name}`, () => ctx.cli(['apply', ctx.name]));
 
     await ctx.step(
       'workspace can reach both postgres + analytics via DNS',

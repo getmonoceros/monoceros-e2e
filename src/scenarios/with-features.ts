@@ -42,9 +42,7 @@ export const withFeatures: Scenario = {
         ]),
     );
 
-    await ctx.step(`apply ${ctx.name}`, () =>
-      ctx.cli(['apply', ctx.name, '--yes']),
-    );
+    await ctx.step(`apply ${ctx.name}`, () => ctx.cli(['apply', ctx.name]));
 
     // Level 1 — every tool's binary is installed and on PATH.
     const tools: Array<[string, string]> = [

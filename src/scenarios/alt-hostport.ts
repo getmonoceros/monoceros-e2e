@@ -74,9 +74,7 @@ export const altHostport: Scenario = {
           ]),
       );
 
-      await ctx.step(`apply ${ctx.name}`, () =>
-        ctx.cli(['apply', ctx.name, '--yes']),
-      );
+      await ctx.step(`apply ${ctx.name}`, () => ctx.cli(['apply', ctx.name]));
 
       await ctx.step(
         `AGENTS.md .localhost URLs carry the :${ALT_PORT} suffix`,

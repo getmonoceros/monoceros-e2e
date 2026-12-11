@@ -40,9 +40,7 @@ export function makeServiceScenario(opts: {
           ]),
       );
 
-      await ctx.step(`apply ${ctx.name}`, () =>
-        ctx.cli(['apply', ctx.name, '--yes']),
-      );
+      await ctx.step(`apply ${ctx.name}`, () => ctx.cli(['apply', ctx.name]));
 
       await ctx.step(
         `workspace can reach ${opts.service}:${opts.port} via DNS`,

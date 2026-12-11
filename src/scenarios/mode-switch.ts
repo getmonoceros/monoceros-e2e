@@ -39,17 +39,17 @@ export const modeSwitch: Scenario = {
     );
 
     await ctx.step(`apply ${ctx.name} (image-mode)`, () =>
-      ctx.cli(['apply', ctx.name, '--yes']),
+      ctx.cli(['apply', ctx.name]),
     );
 
     await ctx.step(`add-service ${ctx.name} redis (flip to compose-mode)`, () =>
-      ctx.cli(['add-service', ctx.name, 'redis', '--yes']),
+      ctx.cli(['add-service', ctx.name, 'redis']),
     );
 
     await ctx.step(
       `apply ${ctx.name} again (compose-mode) must not collide on monoceros-${ctx.name}`,
       async () => {
-        const result = await ctx.cliCapture(['apply', ctx.name, '--yes']);
+        const result = await ctx.cliCapture(['apply', ctx.name]);
         ctx.expect(
           're-apply after the mode switch exits 0',
           result.exitCode === 0,

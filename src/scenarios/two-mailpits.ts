@@ -55,8 +55,8 @@ export const twoMailpits: Scenario = {
         ctx.cli(['init', name, '--with-services=mailpit', '--with-ports=3000']),
       );
     }
-    await ctx.step(`apply ${a}`, () => ctx.cli(['apply', a, '--yes']));
-    await ctx.step(`apply ${b}`, () => ctx.cli(['apply', b, '--yes']));
+    await ctx.step(`apply ${a}`, () => ctx.cli(['apply', a]));
+    await ctx.step(`apply ${b}`, () => ctx.cli(['apply', b]));
 
     for (const name of [a, b]) {
       await ctx.step(`${name} sends a marker mail to its own mailpit`, () =>

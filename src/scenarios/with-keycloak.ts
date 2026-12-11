@@ -52,9 +52,7 @@ export const withKeycloak: Scenario = {
       async () => mountRealm(ctx),
     );
 
-    await ctx.step(`apply ${ctx.name}`, () =>
-      ctx.cli(['apply', ctx.name, '--yes']),
-    );
+    await ctx.step(`apply ${ctx.name}`, () => ctx.cli(['apply', ctx.name]));
 
     await ctx.step(
       'OIDC client-credentials token round-trip against the imported realm',

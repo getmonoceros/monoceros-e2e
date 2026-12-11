@@ -36,9 +36,7 @@ export const withBrowser: Scenario = {
       ctx.cli(['init', ctx.name, '--with-features=claude,browser']),
     );
 
-    await ctx.step(`apply ${ctx.name}`, () =>
-      ctx.cli(['apply', ctx.name, '--yes']),
-    );
+    await ctx.step(`apply ${ctx.name}`, () => ctx.cli(['apply', ctx.name]));
 
     await ctx.step('chromium runs headless', () =>
       assertOk(

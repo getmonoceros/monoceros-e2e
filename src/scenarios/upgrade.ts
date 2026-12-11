@@ -55,7 +55,7 @@ export const upgrade: Scenario = {
     });
 
     await ctx.step(`apply ${ctx.name} (init-pinned runtime)`, async () => {
-      const code = await ctx.cli(['apply', ctx.name, '--yes']);
+      const code = await ctx.cli(['apply', ctx.name]);
       ctx.expect('apply exits 0', code === 0, `exit ${code}`);
     });
 

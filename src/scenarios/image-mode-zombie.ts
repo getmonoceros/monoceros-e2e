@@ -38,9 +38,7 @@ export const imageModeZombie: Scenario = {
       () => ctx.cli(['init', ctx.name, '--with-languages=node']),
     );
 
-    await ctx.step(`apply ${ctx.name}`, () =>
-      ctx.cli(['apply', ctx.name, '--yes']),
-    );
+    await ctx.step(`apply ${ctx.name}`, () => ctx.cli(['apply', ctx.name]));
 
     const containerDir = resolveContainerDir(ctx.name);
 

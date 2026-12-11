@@ -54,7 +54,7 @@ export const withLaunch: Scenario = {
       ]),
     );
 
-    await ctx.step(`apply ${name}`, () => ctx.cli(['apply', name, '--yes']));
+    await ctx.step(`apply ${name}`, () => ctx.cli(['apply', name]));
 
     // Default set: frontend (5173) + api (3001), NOT storybook.
     await ctx.step(`start ${name} ${APP} (default set)`, () =>

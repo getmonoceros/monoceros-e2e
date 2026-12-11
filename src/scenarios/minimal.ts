@@ -35,7 +35,7 @@ export const minimal: Scenario = {
       });
 
       await ctx.step(`apply ${ctx.name}`, async () => {
-        await ctx.cli(['apply', ctx.name, '--yes']);
+        await ctx.cli(['apply', ctx.name]);
       });
 
       await ctx.step(`run ${ctx.name} -- node --version`, async () => {
